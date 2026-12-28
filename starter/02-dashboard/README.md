@@ -1,6 +1,6 @@
 # 30-2 첫 결과물 만들기
 
-목표: 스마트팩토리·IT 운영 협력 업무의 가상 현황을 정적 웹 화면으로 확인한다.
+목표: 누구나 이해하는 가상의 일반 업무 현황을 정적 웹 화면으로 확인한다.
 
 ① 이 폴더의 [PRD.md](PRD.md), [tasks.json](public/tasks.json), [화면 설계](wireframe.md)를 자신의 작업 폴더에 복사한다.
 ② Plan Mode에서 [prompts.md](prompts.md)의 계획 요청을 실행한다. 기능과 제외 범위를 합의한다.
