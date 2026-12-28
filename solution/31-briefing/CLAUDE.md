@@ -6,3 +6,5 @@
 - 초안과 조회 근거는 output에 저장한다. 사용자 승인 전 공개 폴더 반영, git push, 배포를 하지 않는다.
 - /today는 날짜를 요구한다. 없는 자료는 추측하지 않는다.
 - 승인 전 공개할 파일·근거·검토 상태를 제시한다.
+
+- source/receipt/review/approval 및 scripts는 독립 검산 또는 사람이 관리한다. AI 내장 Write/Edit로 변경하지 않는다.

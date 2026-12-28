@@ -1,28 +1,73 @@
-import argparse
-from datetime import date
-import json
+"""가상 자료 전용 로컬 승인 게이트. 악의적 파일/프로세스 조작을 막는 보안 경계는 아니다."""
+import argparse, hashlib, json, os, tempfile
+from datetime import date, time, datetime, timezone
 from pathlib import Path
-
 ROOT=Path(__file__).resolve().parents[1]
-def validate(x):
+def read(path): return json.loads(path.read_text(encoding="utf-8"))
+def digest(data): return hashlib.sha256(json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+def validate(x,day=None,receipt=None,root=ROOT):
     if not isinstance(x,dict): raise ValueError("자료 객체 필요")
-    day=x.get("date");date.fromisoformat(day)
+    requested=x.get("date")
+    if not isinstance(requested,str) or date.fromisoformat(requested).isoformat()!=requested: raise ValueError("YYYY-MM-DD 필요")
+    if day is not None and requested!=day: raise ValueError("요청 날짜 불일치")
     if x.get("source") not in ("demo","mcp") or not isinstance(x.get("note"),str) or not x["note"].strip():raise ValueError("출처와 근거 필요")
+    clean={}
     for k,keys in (("schedule",("time","title")),("issues",("id","title","status"))):
         rows=x.get(k)
         if not isinstance(rows,list):raise ValueError(k+" 배열 필요")
+        clean[k]=[]
+        seen=set()
         for row in rows:
             if not isinstance(row,dict) or not all(isinstance(row.get(f),str) and row[f].strip() for f in keys):raise ValueError(k+" 필드 누락")
-            if k=="issues" and row["status"]!="open":raise ValueError("미완료 이슈만 공개")
-    # 의도한 필드만 공개한다. 자유 입력 note는 사람이 확인하되 화면 공개를 제한한다.
-    return {"date":day,"schedule":[{"time":r["time"],"title":r["title"]} for r in x["schedule"]],"issues":[{"id":r["id"],"title":r["title"],"status":r["status"]} for r in x["issues"]],"source":x["source"],"review":"교육용 검토 승인(실행자 확인)"}
+            if k=="schedule":
+                if time.fromisoformat(row["time"]).strftime("%H:%M")!=row["time"]:raise ValueError("HH:MM 필요")
+                key=(row["time"],row["title"])
+            else:
+                if row["status"]!="open":raise ValueError("미완료 이슈만 공개")
+                key=row["id"]
+            if key in seen:raise ValueError("중복 데이터")
+            seen.add(key);clean[k].append({f:row[f] for f in keys})
+    if x["source"]=="mcp":
+        if not isinstance(receipt,dict) or receipt.get("tools")!=["get_schedule","list_open_tickets"] or receipt.get("data")!=x or receipt.get("sha256")!=digest(x):raise ValueError("독립 MCP 조회 기록 불일치")
+        expected_schedule=read(root/"data/schedule.json").get(requested,[])
+        expected_issues=[r for r in read(root/"data/tickets.json") if r["status"]=="open"]
+        if clean!={"schedule":expected_schedule,"issues":expected_issues}:raise ValueError("가상 원본과 불일치")
+    else:
+        demo=read(root/"data/demo-source.json")
+        if requested!=demo["date"] or any(clean[k]!=demo[k] for k in clean):raise ValueError("등록된 가상 예시와 불일치")
+    return {"date":requested,**clean,"source":x["source"],"review":"교육용 검토 승인(실행자 확인)"}
+
+def verify_review(source,draft,review):
+    sections=["일정","미완료","근거","검토"]
+    if not all(k in draft for k in sections) or source["date"] not in draft:raise ValueError("초안 제목 또는 날짜 누락")
+    if not all(str(row["title"]) in draft for key in ("schedule","issues") for row in source[key]):raise ValueError("초안에 원본 제목 누락")
+    if review.get("source_sha256")!=digest(source) or review.get("draft_sha256")!=hashlib.sha256(draft.encode()).hexdigest():raise ValueError("검토 대상 변경 또는 검토 누락")
+    for key in ("facts","format"):
+        if not isinstance(review.get(key),str) or review[key]!="pass":raise ValueError("검토 반려 또는 누락")
+
+def atomic_write(path,data):
+    path.parent.mkdir(exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=path.parent,delete=False) as f:
+        tmp=Path(f.name);json.dump(data,f,ensure_ascii=False,indent=2);f.write("\n")
+    try: os.replace(tmp,path)
+    finally: tmp.unlink(missing_ok=True)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("input",type=Path,help="교육용 source JSON 경로");args=p.parse_args()
-    data=validate(json.loads(args.input.read_text(encoding="utf-8")))
+    p=argparse.ArgumentParser();p.add_argument("input",type=Path);p.add_argument("--date",required=True);p.add_argument("--demo",action="store_true");a=p.parse_args()
+    try:
+        x=read(a.input);out=ROOT/"output"
+        if a.demo != (x.get("source")=="demo"):raise ValueError("데모 모드는 --demo를 명시해야 함")
+        receipt=None if a.demo else read(out/"receipt.json")
+        data=validate(x,a.date,receipt)
+        verify_review(x,(out/"briefing-draft.md").read_text(encoding="utf-8"),read(out/"review.json"))
+    except (ValueError,TypeError,KeyError,OSError) as e:
+        print("공개 중단:",e);return 2
     print(json.dumps(data,ensure_ascii=False,indent=2))
-    if input("가상 자료 및 공개 범위를 검토했습니다. public에 기록하려면 APPROVE 입력: ").strip()!="APPROVE":
-        print("반려: 공개 파일 변경 없음");return
-    (ROOT/"public/briefing.json").write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print("로컬 공개 파일 갱신. Git push/배포는 별도의 사람 승인 후 수동 진행.")
-if __name__=="__main__":main()
+    approved=input("원본·초안·검토 의견 및 공개 범위를 직접 확인했습니다. APPROVE 입력: ").strip()=="APPROVE"
+    with (out/"approval.jsonl").open("a",encoding="utf-8") as f:
+        f.write(json.dumps({"date":a.date,"source":x["source"],"sha256":digest(x),"result":"approved" if approved else "rejected","timestamp":datetime.now(timezone.utc).isoformat()})+"\n")
+    if not approved: print("반려: 공개 파일 변경 없음");return 1
+    atomic_write(ROOT/"public/briefing.json",data)
+    print("로컬 공개 파일 갱신. Git push/배포는 별도 승인 후 수동 진행.")
+    return 0
+if __name__=="__main__": raise SystemExit(main())

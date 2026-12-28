@@ -5,3 +5,5 @@
 ③ [daily-report.md](daily-report.md)를 프로젝트의 .claude/commands/daily-report.md로 복사하거나, 동일 목적의 Skill로 재구성하여 /daily-report 품질을 실행한다. 명령이 인식되는지 확인한다.
 ④ 규칙 파일은 강제 권한이 아니다. 민감한 변경은 다음 모듈의 권한 설정으로 통제한다.
 ⑤ 검증 로그와 직접 수정한 내용을 회고한다.
+
+추가 개념·실습 절차·통과 기준: [8개 단계 상세 안내](../../docs/lab-guide.md), [장애 복구](../../docs/troubleshooting.md), [일차별 체크포인트](../../checkpoints/README.md).

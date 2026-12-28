@@ -9,3 +9,5 @@
 ⑤ 전체 5건/완료 3건/60%, 품질팀 2건/1건/50%를 검증한다. 빈 배열은 0건/0%, 잘못된 URL은 오류를 표시한다.
 
 구현 대상은 index.html, app.js, style.css다. 직접 AI로 생성한다. 실패 시 [기준 예제](../../solution/30-dashboard/README.md)를 비교한다.
+
+추가 개념·실습 절차·통과 기준: [8개 단계 상세 안내](../../docs/lab-guide.md), [장애 복구](../../docs/troubleshooting.md), [일차별 체크포인트](../../checkpoints/README.md).

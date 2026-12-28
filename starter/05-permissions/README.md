@@ -8,3 +8,5 @@
 4. Bash에서 간단한 읽기 명령 요청 → 승인 동작 기록
 
 지침과 도구 권한은 다르며, 이 예제는 전체 파일시스템 격리를 보장하지 않는다. 실제 민감 데이터는 넣지 않는다. [공식 권한 문서](https://code.claude.com/docs/en/permissions)에서 실습 CLI의 규칙 문법을 확인한다.
+
+추가 개념·실습 절차·통과 기준: [8개 단계 상세 안내](../../docs/lab-guide.md), [장애 복구](../../docs/troubleshooting.md), [일차별 체크포인트](../../checkpoints/README.md).

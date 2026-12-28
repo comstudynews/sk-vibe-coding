@@ -42,3 +42,36 @@ macOS/Linux에서 python 명령이 없다면 python3를 사용한다. Codespaces
 - [ ] 로컬 HTTP 서버와 포트 프리뷰
 - [ ] 가상 자료 외 사용하지 않음
 - [ ] Firebase, Supabase, Cloudflare 교육 계정은 강사가 사전 확인 (필요 시 시연)
+
+## 6. 화면별 따라 하기 (모듈 29 수강 여부와 무관)
+
+| 단계 | 클릭/명령 | 통과 화면 |
+|---|---|---|
+| 계정 | github.com 로그인 → 오른쪽 프로필 확인 | 본인 계정 이름 |
+| 사본 | 원본 저장소 Fork → Create fork (공개 범위 확인); 비공개가 필요하면 새 private repo에 가상 예제만 복사 | URL의 소유자가 본인 |
+| IDE | Code → Codespaces → Create codespace | Explorer와 Terminal |
+| 터미널 | Terminal → New Terminal; `pwd` (PowerShell: `Get-Location`) | 현재 프로젝트 경로 |
+| 버전 | git --version, python --version, node --version | 각각 버전 |
+| Claude | 승인된 설치 후 claude --version, claude | 본인 인증 및 입력 프롬프트 |
+| 테스트 | 원본 루트에서 python -m http.server 8000 --directory solution/30-dashboard/public | Ports 8000 → Open in Browser |
+| 종료 | Ctrl+C → github.com/codespaces → ... → Stop | Stopped |
+
+Codespaces 사용량은 계정/조직의 정책에 따라 다르다. [사용량 확인](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-codespaces), [중지/재시작](https://docs.github.com/en/codespaces/developing-in-a-codespace/stopping-and-starting-a-codespace). 브라우저 탭 닫기만으로 중지되지 않으며 중지 후에도 저장공간 사용량은 남을 수 있다. 삭제는 커밋/백업 이후에만 한다. 포트는 Private 유지.
+
+공식 권장 native 설치(관리 정책 허용 시) macOS/Linux/WSL: `curl -fsSL https://claude.ai/install.sh | bash`, Windows PowerShell: `irm https://claude.ai/install.ps1 | iex`. npm은 대안(Node 18 이상, 관리자 sudo 사용 금지). 공식 [설치](https://code.claude.com/docs/en/setup)에서 명령을 대조하고 승인된 경로만 사용한다. 새 터미널에서 버전 확인; 만약 PATH 오류면 설치 로그 확인 후 터미널 재시작. 인증 페이지가 열리지 않으면 CLI가 안내하는 링크/방법을 사용하고 회사 프록시를 우회하지 않는다. 교육 계정 미발급, 비용 승인 없음, 네트워크 차단 시 강사 시연 + 체크포인트로 진행한다.
+
+## 7. 터미널과 Git 최소 기본기
+
+폴더 이동 cd, 목록 ls(PowerShell Get-ChildItem), 현재 경로 pwd(Get-Location), Ctrl+C 실행 중지. 코드 파일(.html/.css/.mjs/.py), 데이터(.csv/.json), 문서(.md) 구분. 터미널 명령은 터미널에, 자연어 요청은 Claude 세션에 입력한다.
+
+```bash
+git status
+git remote -v
+git config user.name "본인 이름"
+git config user.email "본인 GitHub 공개용 또는 noreply 이메일"
+git diff
+git add README.md
+git commit -m "Document practice"
+git push
+```
+마지막 세 명령은 자신의 수정 파일과 본인 저장소임을 확인하고 실행한다. 원본 강사 저장소에 push하지 않는다. 자격증명은 공식 인증 흐름 사용. 공개용 화면 캡처는 계정/토큰/실제 데이터 가린 후 제출한다. 강사 리허설에서는 위 표에 대응하는 실제 화면 6장을 캡처한다(이 문서는 화면을 조작하지 않은 절차표).

@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "ask": [
+      "Write",
+      "Edit",
+      "Bash"
+    ],
+    "deny": [
+      "Edit(/protected/**)",
+      "Read(/.env)",
+      "Edit(/.env)"
+    ]
+  }
+}

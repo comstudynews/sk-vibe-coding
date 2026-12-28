@@ -23,6 +23,8 @@ SK상생아카데미 바이브코딩 4일 32시간 | 김범준 강사 실습용 
 
 starter는 요구사항, 프롬프트, 데이터 및 확인 기준이다. 학습자는 직접 AI로 구현하고 본인 저장소의 커밋·검증 기록을 남긴다. solution은 독립적인 강사용 비교용 기준 예제이며 복사 제출물이 아니다.
 
+복구용 [일차별 체크포인트](checkpoints/README.md) · [실습 상세 안내](docs/lab-guide.md) · [오류 해결](docs/troubleshooting.md) · [프롬프트 70선](docs/prompt-patterns.md)
+
 ## 3. 기준 프로젝트
 
 - [모듈 30: 업무 현황 대시보드](solution/30-dashboard/README.md)

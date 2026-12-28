@@ -5,3 +5,5 @@
 ③ 도구를 최소한으로 명시하고 호출 결과·취합 내용을 확인한다. 같은 파일에 병렬 쓰기를 시키지 않는다.
 ④ [기준 프로젝트](../../solution/31-briefing/README.md)의 .claude/agents 및 .claude/skills를 비교한다.
 ⑤ /today 2026-12-15를 실행하고 일정 2건·미완료 2건과 근거를 확인한다. 다른 날짜 또는 필수 인수 누락을 시험한다. 실제 MCP가 실패하면 샘플 출처임을 표시한다.
+
+추가 개념·실습 절차·통과 기준: [8개 단계 상세 안내](../../docs/lab-guide.md), [장애 복구](../../docs/troubleshooting.md), [일차별 체크포인트](../../checkpoints/README.md).

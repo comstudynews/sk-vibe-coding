@@ -9,7 +9,9 @@ def main():
         root=Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[1]).resolve()
         cwd=Path(event.get("cwd") or root)
         target=(cwd/path).resolve()
-        for folder in ("protected","data","public"):
+        if target in {root/"output"/name for name in ("receipt.json","source.json","review.json","approval.jsonl")}:
+            print("사람 또는 독립 검산 스크립트 전용 기록",file=sys.stderr); return 2
+        for folder in ("protected","data","public","scripts"):
             blocked=(root/folder).resolve()
             if target==blocked or blocked in target.parents:
                 print("교육용 보호 경로 변경 차단: "+folder,file=sys.stderr); return 2

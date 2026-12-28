@@ -6,3 +6,5 @@
 ④ [기준 프로젝트](../../solution/31-briefing/README.md)의 실행 방법과 [배포 가이드](../../docs/deployment.md)를 참고한다.
 ⑤ 검증된 결과를 GitHub에 직접 커밋한다. git push가 preview 배포를 유발할 수 있으므로 공개 범위를 먼저 확인하고 명시적으로 승인한다.
 ⑥ 공개된 주소에서 다시 테스트한다. [제출 및 회고 양식](../../docs/submission-template.md)을 작성한다.
+
+추가 개념·실습 절차·통과 기준: [8개 단계 상세 안내](../../docs/lab-guide.md), [장애 복구](../../docs/troubleshooting.md), [일차별 체크포인트](../../checkpoints/README.md).

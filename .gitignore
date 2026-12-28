@@ -14,3 +14,9 @@ output/
 firebase-debug.log*
 public/config.local.js
 .DS_Store
+# Nested student projects and local secrets
+**/.claude/settings.local.json
+**/public/config.local.js
+work/
+*.pem
+*.key
