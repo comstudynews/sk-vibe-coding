@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validate,summarize,visible} from '../solution/30-dashboard/public/model.mjs';
+const rows=JSON.parse(readFileSync(new URL('../solution/30-dashboard/public/tasks.json',import.meta.url),'utf8'));
+test('기준 요약',()=>assert.deepEqual(summarize(rows),{total:5,done:3,open:2,rate:60}));
+test('품질·완료 필터',()=>{assert.equal(summarize(rows,'품질').rate,50);assert.equal(visible(rows,'품질',true).length,1)});
+test('빈 입력',()=>assert.deepEqual(summarize([]),{total:0,done:0,open:0,rate:0}));
+test('중복 식별자',()=>assert.throws(()=>validate([...rows,rows[0]]),/중복/));
+test('미지정 상태',()=>assert.throws(()=>validate([{...rows[0],status:'unknown'}]),/상태/));
+test('형식 오류',()=>assert.throws(()=>validate([{id:1}]),/형식/));

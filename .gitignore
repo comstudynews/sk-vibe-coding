@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+me.md
+CLAUDE.local.md
+.claude/settings.local.json
+.mcp.json
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+output/
+.firebase/
+firebase-debug.log*
+public/config.local.js
+.DS_Store
