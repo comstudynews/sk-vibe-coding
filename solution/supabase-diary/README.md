@@ -11,3 +11,5 @@
 [공식 RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) · [MCP 안내](https://supabase.com/docs/guides/ai-tools/mcp)
 
 이 샘플의 JS는 CDN에서 Supabase v2 모듈을 불러온다. 외부 접속 및 테스트 계정이 필요하다. 인증키를 공개 저장소·채팅에 올리지 않는다. 기본 대시보드/브리핑은 외부 라이브러리 없이 실행한다.
+
+수정·삭제 시연: A가 등록한 가상 기록 ID를 적고 A의 수정 시험 버튼으로 문장을 변경한다. 삭제 차단 시험은 오류 또는 영향 행 0건이며 다시 조회해 행이 남는지 확인한다. B로 로그인하고 A의 ID를 넣어 수정·삭제를 시도한다. A 계정으로 돌아와 기존 문장이 그대로인지 확인한다. 실제 사용자 계정 두 개를 사용한 검증은 아직 수행하지 않았다.

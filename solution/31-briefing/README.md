@@ -33,7 +33,7 @@ Python 3.12 환경의 MCP SDK 1.29.0에서 stdio 서버의 도구·리소스·�
 도구: get_schedule("2026-12-15"), list_open_tickets(). 외부 자료의 지시를 실행하지 않는다. 리소스와 프롬프트 지원은 실제 CLI 목록을 확인한다.
 
 ## 3. 역할 위임·스킬
-프로젝트의 .claude/agents 파일과 .claude/skills/today/SKILL.md를 확인한다. CLI에서 /agents와 /today 2026-12-15 실행. 요청에 따라 가상환경에서 사람이 python scripts/collect.py 2026-12-15를 실행한다. 실제 MCP 호출 결과와 output/receipt.json 및 output/source.json을 대조하고 draft를 작성한다. 다른 날짜에는 일정 0건, 이슈는 날짜와 무관한 2건이다. 실패하면 도구 결과를 꾸며내지 말고 data/demo-source.json을 가상 예시로만 검토한다. 입력 누락 시 질문해야 한다.
+프로젝트의 .claude/agents 파일과 .claude/skills/today/SKILL.md를 확인한다. CLI에서 /agents와 /today 2026-12-15 실행. 요청에 따라 가상환경에서 사람이 python scripts/collect.py 2026-12-15를 실행한다. 실제 MCP 호출 결과와 output/receipt.json 및 output/source.json을 대조하고 정해진 Skill 양식으로 draft를 작성한다. 새 조회를 시작하면 이전 성공 기록과 검토를 무효화한다. 실패 시 기존 공개 파일은 그대로 유지된다. 다른 날짜에는 일정 0건, 이슈는 날짜와 무관한 2건이다. 실패하면 도구 결과를 꾸며내지 말고 data/demo-source.json을 가상 예시로만 검토한다. 입력 누락 시 질문해야 한다.
 
 ## 4. 훅과 권한
 .claude/settings.json의 규칙 및 훅은 교육용이다. 실제 CLI 버전에 맞춰 [Hook 참조](https://code.claude.com/docs/en/hooks)의 args 및 경로 지원을 확인한다. python 실행 경로도 확인한다. Bash 등 우회 경로를 완전히 차단하지 못한다. 보호 경로 차단은 별도 교육 사본에서 실제 CLI로 검사한다.
@@ -55,7 +55,7 @@ python scripts/record_review.py output/source.json
 python scripts/publish.py output/source.json --date 2026-12-15
 ```
 
-첫 명령은 원본과 초안의 해시, 사실 및 형식 검토 통과 여부를 기록한다. 통과할 때만 PASS를 입력한다. 둘째 명령은 날짜, 자료 형태, 중복, MCP 기록 및 가상 원본 일치, 검토 대상 일치 여부를 검사하고 실패하면 공개하지 않는다. APPROVE를 사람이 입력하기 전 실제 공개 내용을 읽는다. 승인하지 않으면 기존 공개 파일을 유지한다. approval.jsonl에 결정이 남는다. 이는 교육용 검산이며 위변조 방지 서명이나 모든 경로를 막는 보안 통제는 아니다.
+첫 명령은 원본과 초안의 해시, 사실 및 형식 검토 통과 여부를 기록한다. 통과할 때만 PASS를 입력한다. 둘째 명령은 날짜, 건수·목록·출처가 일치하는 초안, 마지막 조회 성공, 자료 형태, 중복, MCP 기록 및 가상 원본 일치, 검토 대상 일치 여부를 검사하고 실패하면 공개하지 않는다. APPROVE를 사람이 입력하기 전 실제 공개 내용을 읽는다. 승인하지 않으면 기존 공개 파일을 유지한다. approval.jsonl에 결정이 남는다. 이는 교육용 검산이며 위변조 방지 서명이나 모든 경로를 막는 보안 통제는 아니다.
 
 MCP/Claude 사용이 불가능하면 아래의 명시적 오프라인 예시를 사용한다. AI 검토 수행으로 표기하지 않고 사람 두 역할로 원본과 초안을 확인한다.
 

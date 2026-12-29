@@ -37,10 +37,20 @@ def validate(x,day=None,receipt=None,root=ROOT):
         if requested!=demo["date"] or any(clean[k]!=demo[k] for k in clean):raise ValueError("등록된 가상 예시와 불일치")
     return {"date":requested,**clean,"source":x["source"],"review":"교육용 검토 승인(실행자 확인)"}
 
+def expected_draft(source):
+    rows=[f"# 업무 브리핑 {source['date']}",f"## 일정 ({len(source['schedule'])}건)"]
+    rows += [f"- {r['time']} {r['title']}" for r in source["schedule"]] or ["- 해당 항목 없음"]
+    rows += [f"## 미완료 이슈 ({len(source['issues'])}건)"]
+    rows += [f"- {r['id']} {r['title']}" for r in source["issues"]] or ["- 해당 항목 없음"]
+    rows += ["## 근거", "독립 MCP 조회 기록" if source["source"]=="mcp" else "가상 예시 · 실제 MCP 조회 아님","## 검토","사람 검토 대기"]
+    return "\n".join(rows)+"\n"
+
+def check_draft(source,draft):
+    if draft.strip()!=expected_draft(source).strip():
+        raise ValueError("초안의 날짜·건수·목록·출처·형식이 원본과 다릅니다. 정해진 양식으로 수정하세요.")
+
 def verify_review(source,draft,review):
-    sections=["일정","미완료","근거","검토"]
-    if not all(k in draft for k in sections) or source["date"] not in draft:raise ValueError("초안 제목 또는 날짜 누락")
-    if not all(str(row["title"]) in draft for key in ("schedule","issues") for row in source[key]):raise ValueError("초안에 원본 제목 누락")
+    check_draft(source,draft)
     if review.get("source_sha256")!=digest(source) or review.get("draft_sha256")!=hashlib.sha256(draft.encode()).hexdigest():raise ValueError("검토 대상 변경 또는 검토 누락")
     for key in ("facts","format"):
         if not isinstance(review.get(key),str) or review[key]!="pass":raise ValueError("검토 반려 또는 누락")
@@ -58,6 +68,10 @@ def main():
         x=read(a.input);out=ROOT/"output"
         if a.demo != (x.get("source")=="demo"):raise ValueError("데모 모드는 --demo를 명시해야 함")
         receipt=None if a.demo else read(out/"receipt.json")
+        if not a.demo:
+            status=read(out/"lookup-status.json")
+            if status.get("status")!="success" or not x.get("run_id") or status.get("run_id")!=x["run_id"] or status.get("date")!=a.date:
+                raise ValueError("마지막 조회 실패 또는 조회 기록 불일치")
         data=validate(x,a.date,receipt)
         verify_review(x,(out/"briefing-draft.md").read_text(encoding="utf-8"),read(out/"review.json"))
     except (ValueError,TypeError,KeyError,OSError) as e:

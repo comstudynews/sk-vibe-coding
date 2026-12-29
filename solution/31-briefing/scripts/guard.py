@@ -9,7 +9,7 @@ def main():
         root=Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[1]).resolve()
         cwd=Path(event.get("cwd") or root)
         target=(cwd/path).resolve()
-        if target in {root/"output"/name for name in ("receipt.json","source.json","review.json","approval.jsonl")}:
+        if target in {root/"output"/name for name in ("receipt.json","source.json","review.json","approval.jsonl","lookup-status.json")}:
             print("사람 또는 독립 검산 스크립트 전용 기록",file=sys.stderr); return 2
         for folder in ("protected","data","public","scripts"):
             blocked=(root/folder).resolve()

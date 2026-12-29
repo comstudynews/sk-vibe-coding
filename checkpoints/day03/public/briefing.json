@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-15",
+  "schedule": [
+    {
+      "time": "09:00",
+      "title": "주간 업무 점검"
+    },
+    {
+      "time": "14:00",
+      "title": "교육 자료 검토"
+    }
+  ],
+  "issues": [
+    {
+      "id": "T01",
+      "title": "장비교육",
+      "status": "open"
+    },
+    {
+      "id": "T03",
+      "title": "검토요청",
+      "status": "open"
+    }
+  ],
+  "source": "demo",
+  "review": "예시 데이터 · 실제 조회 및 승인 기록 아님"
+}

@@ -36,10 +36,13 @@ class CourseTests(unittest.TestCase):
     def test_review_binding(self):
         import hashlib
         x=json.loads((brief/"data/demo-source.json").read_text(encoding="utf-8"))
-        draft=x["date"]+" 일정 미완료 근거 검토 "+" ".join(r["title"] for k in ("schedule","issues") for r in x[k])
+        draft=pub.expected_draft(x)
         review={"source_sha256":pub.digest(x),"draft_sha256":hashlib.sha256(draft.encode()).hexdigest(),"facts":"pass","format":"pass"}
         pub.verify_review(x,draft,review)
         with self.assertRaises(ValueError):pub.verify_review(x,draft+"변경",review)
+        wrong=draft.replace("일정 (2건)","일정 (999건)")
+        review["draft_sha256"]=hashlib.sha256(wrong.encode()).hexdigest()
+        with self.assertRaises(ValueError):pub.verify_review(x,wrong,review)
         review["facts"]="fail"
         with self.assertRaises(ValueError):pub.verify_review(x,draft,review)
     def test_demo_approval(self):
@@ -56,6 +59,27 @@ class CourseTests(unittest.TestCase):
             self.assertEqual(run(args,"NO\n").returncode,1);self.assertEqual(file.read_bytes(),before)
             self.assertEqual(run(args,"APPROVE\n").returncode,0)
             self.assertEqual(json.loads(file.read_text())["source"],"demo")
+    def test_mcp_failed_retry_blocks_old_approval(self):
+        import tempfile,shutil,importlib.util
+        if importlib.util.find_spec("mcp") is None:self.skipTest("MCP SDK 미설치")
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/"brief";shutil.copytree(brief,root,ignore=shutil.ignore_patterns("output","__pycache__",".venv"))
+            def run(*args,stdin=""):
+                return subprocess.run([sys.executable,*args],cwd=root,input=stdin,text=True,capture_output=True,timeout=25)
+            self.assertEqual(run("scripts/collect.py","2026-12-15").returncode,0)
+            out=root/"output"; src=pub.read(out/"source.json")
+            draft=out/"briefing-draft.md"
+            draft.write_text(pub.expected_draft(src),encoding="utf-8")
+            self.assertEqual(run("scripts/record_review.py","output/source.json",stdin="PASS\nPASS\n").returncode,0)
+            args=("scripts/publish.py","output/source.json","--date","2026-12-15")
+            self.assertEqual(run(*args,stdin="APPROVE\n").returncode,0)
+            before=(root/"public/briefing.json").read_bytes()
+            (root/"schedule_server.py").rename(root/"offline.py")
+            self.assertNotEqual(run("scripts/collect.py","2026-12-15").returncode,0)
+            self.assertEqual(pub.read(out/"lookup-status.json")["status"],"failed")
+            self.assertFalse((out/"receipt.json").exists())
+            self.assertNotEqual(run(*args,stdin="APPROVE\n").returncode,0)
+            self.assertEqual((root/"public/briefing.json").read_bytes(),before)
     def test_guard(self):
         env={**os.environ,"CLAUDE_PROJECT_DIR":str(brief)}
         for path,expected in [("protected/sample.txt",2),("data/tickets.json",2),("public/briefing.json",2),("output/receipt.json",2),("output/review.json",2),("scripts/publish.py",2),("output/test.md",0),("../outside.txt",2)]:
