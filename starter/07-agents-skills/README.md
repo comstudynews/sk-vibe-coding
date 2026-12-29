@@ -1,9 +1,7 @@
 # 31-3 서브에이전트와 스킬
 
-① 메인 에이전트는 업무 브리핑을 작성하고, 사실 검토자와 형식 검토자는 별도 역할에서 검토하도록 설계한다.
-② [역할 설계 프롬프트](prompts.md)로 자신의 프로젝트에 두 agents 파일과 today Skill을 생성한다.
-③ 도구를 최소한으로 명시하고 호출 결과·취합 내용을 확인한다. 같은 파일에 병렬 쓰기를 시키지 않는다.
-④ [기준 프로젝트](../../solution/31-briefing/README.md)의 .claude/agents 및 .claude/skills를 비교한다.
-⑤ /today 2026-12-15를 실행하고 일정 2건·미완료 2건과 근거를 확인한다. 다른 날짜 또는 필수 인수 누락을 시험한다. 실제 MCP가 실패하면 샘플 출처임을 표시한다.
+[학습자용 단원 교재](../../docs/lessons/31-3.md)의 연결 실습부터 순서대로 진행한다. 이 폴더는 실습에 사용할 자료를 제공한다.
 
-추가 개념·실습 절차·통과 기준: [8개 단계 상세 안내](../../docs/lab-guide.md), [장애 복구](../../docs/troubleshooting.md), [일차별 체크포인트](../../checkpoints/README.md).
+[prompts.md](prompts.md)
+
+[복구본](../../checkpoints/README.md) · [장애 해결](../../docs/troubleshooting.md)
