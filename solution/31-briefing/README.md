@@ -7,6 +7,7 @@
 localhost:8001 또는 포트 프리뷰에서 2026-12-15, 일정 2건, 미완료 2건을 확인한다. 초기 화면은 **가상 예시**이며 실제 MCP 결과가 아니다.
 
 ## 2. 로컬 MCP 실습
+아래 cd 명령은 원본 저장소에서 기준 프로젝트를 시험할 때만 사용한다. Day 3 작업 폴더를 복사했다면 이미 그 폴더에 들어와 있으므로 cd solution/31-briefing 줄을 건너뛰고 나머지를 실행한다.
 ```bash
 cd solution/31-briefing
 python -m venv .venv
