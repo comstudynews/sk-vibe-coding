@@ -51,6 +51,7 @@ def check_draft(source,draft):
 
 def verify_review(source,draft,review):
     check_draft(source,draft)
+    if not isinstance(review,dict): raise ValueError("검토 기록 객체 필요")
     if review.get("source_sha256")!=digest(source) or review.get("draft_sha256")!=hashlib.sha256(draft.encode()).hexdigest():raise ValueError("검토 대상 변경 또는 검토 누락")
     for key in ("facts","format"):
         if not isinstance(review.get(key),str) or review[key]!="pass":raise ValueError("검토 반려 또는 누락")
@@ -66,18 +67,20 @@ def main():
     p=argparse.ArgumentParser();p.add_argument("input",type=Path);p.add_argument("--date",required=True);p.add_argument("--demo",action="store_true");a=p.parse_args()
     try:
         x=read(a.input);out=ROOT/"output"
+        if not isinstance(x,dict):raise ValueError("자료 객체 필요")
         if a.demo != (x.get("source")=="demo"):raise ValueError("데모 모드는 --demo를 명시해야 함")
         receipt=None if a.demo else read(out/"receipt.json")
         if not a.demo:
             status=read(out/"lookup-status.json")
-            if status.get("status")!="success" or not x.get("run_id") or status.get("run_id")!=x["run_id"] or status.get("date")!=a.date:
+            if not isinstance(status,dict) or status.get("status")!="success" or not x.get("run_id") or status.get("run_id")!=x["run_id"] or status.get("date")!=a.date:
                 raise ValueError("마지막 조회 실패 또는 조회 기록 불일치")
         data=validate(x,a.date,receipt)
         verify_review(x,(out/"briefing-draft.md").read_text(encoding="utf-8"),read(out/"review.json"))
     except (ValueError,TypeError,KeyError,OSError) as e:
         print("공개 중단:",e);return 2
     print(json.dumps(data,ensure_ascii=False,indent=2))
-    approved=input("원본·초안·검토 의견 및 공개 범위를 직접 확인했습니다. APPROVE 입력: ").strip()=="APPROVE"
+    try: approved=input("원본·초안·검토 의견 및 공개 범위를 직접 확인했습니다. APPROVE 입력: ").strip()=="APPROVE"
+    except EOFError: approved=False
     with (out/"approval.jsonl").open("a",encoding="utf-8") as f:
         f.write(json.dumps({"date":a.date,"source":x["source"],"sha256":digest(x),"result":"approved" if approved else "rejected","timestamp":datetime.now(timezone.utc).isoformat()})+"\n")
     if not approved: print("반려: 공개 파일 변경 없음");return 1

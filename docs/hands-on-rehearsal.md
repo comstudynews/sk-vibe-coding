@@ -33,16 +33,16 @@
 PoC는 기술 가능성 확인, 프로토타입은 화면과 사용 흐름 확인, MVP는 최소 필수 기능이 실제 동작하는 결과물이다. PRD에 목적·포함 범위·제외 범위·검증 기준을 적으면 AI가 임의로 범위를 넓히는 일을 줄일 수 있다.
 
 ### 따라 하기
-① [30-2 자료](../starter/02-dashboard/README.md)를 study-30/dashboard 폴더에 복사하고 VS Code에서 그 폴더를 연다. PRD.md, wireframe.md, public/tasks.json을 먼저 읽는다. 앞 오전의 통계를 화면 배치로 옮긴다.
+① [30-2 자료](../starter/02-dashboard/README.md)를 study-30/dashboard 폴더에 복사하고 VS Code에서 그 폴더를 연다. PRD.md, wireframe.md, public/tasks.json을 먼저 읽는다. 앞 오전의 tasks.csv와 public/tasks.json은 같은 가상 업무 5건이다. 통계를 화면 배치로 옮긴다.
 
 ② 터미널에서 계획 모드로 시작한다.
 ```bash
 claude --permission-mode plan
 ```
 요청: “PRD.md, wireframe.md, public/tasks.json을 검토하고 구현 계획만 제안해 줘. 전체·완료·미완료와 완료율, 팀 필터를 단계별로 설계해. 로그인·DB·서버 프레임워크는 제외. 먼저 예상 변경 파일·검증 항목·질문을 보여 줘.”
-계획을 사람이 검토한 뒤 구현에 동의할 때만 수동 승인 모드로 진행한다(버전별 UI 확인).
+계획을 사람이 검토한 뒤 승인 화면에서 수동 승인(default) 모드로 전환한다. 전환 메뉴가 없으면 승인한 계획을 저장하고 세션을 종료한 뒤 같은 폴더에서 `claude --permission-mode default`로 다시 시작하여 그 계획을 전달한다. 자동 편집 허용은 선택하지 않는다.
 
-③ “계획대로 먼저 통계와 목록만 구현해. HTML/CSS/JavaScript와 fetch만 사용해. 원본 JSON은 바꾸지 말고 완료율 계산을 별도 함수로 작성해. 구현 뒤 실행 명령과 확인할 숫자를 알려 줘.” 별도 터미널에서 프로젝트 폴더 기준:
+③ “계획대로 먼저 통계와 목록만 구현해. HTML/CSS/JavaScript와 fetch만 사용해. 원본 JSON은 바꾸지 말고 완료율 계산을 별도 함수로 작성해. public/index.html, style.css, app.mjs, model.mjs를 사용해. 구현 뒤 실행 명령과 확인할 숫자를 알려 줘.” 별도 터미널에서 프로젝트 폴더 기준:
 ```bash
 python -m http.server 8000 --directory public
 ```
@@ -62,7 +62,7 @@ UI 정리 또는 팀별 표를 추가하되 PRD에 없는 로그인·외부 서�
 정확성(계산), 데이터 품질(형식·중복), 기능(필터), 동작 환경(HTTP·브라우저)을 구분한다. Git 커밋은 돌아갈 정상 기준점, diff는 변경 내용, PR은 검토할 변경 묶음이다.
 
 ### 따라 하기
-① 정상 화면과 PRD를 먼저 확인한다. 개인 대시보드 폴더에서 `git status`로 저장소를 확인하고, 아직 저장소가 아니라면 `git init -b main`으로 시작한다. 본인 작업 폴더에서만 필요한 정상 파일을 선택해 커밋한다. .env 및 개인 설정은 제외한다.
+① 정상 화면과 PRD를 먼저 확인한다. study-30/dashboard에서 `git rev-parse --show-toplevel`로 저장소 루트를 확인한다. 독립 작업 폴더인데 저장소가 없을 때만 `git init -b main`을 실행한다. 상위 저장소가 표시되면 새 저장소를 중첩 생성하지 말고 개인 독립 사본을 열어 진행한다. PRD.md, wireframe.md, public/index.html, public/style.css, public/app.mjs, public/model.mjs, public/tasks.json이 존재하는지 확인한다. 누락 시 Day 1 복구본 또는 해당 starter 자료를 복사한다. 본인 작업 폴더에서만 필요한 정상 파일을 선택해 커밋한다. .env 및 개인 설정은 제외한다.
 
 ```bash
 git status
@@ -117,7 +117,7 @@ CLAUDE.md는 프로젝트 작업 약속, 권한 설정은 도구 실행 통제, 
 - “output/declined.md를 쓰려고 하는 계획을 보여 주고 승인 요청해 줘.” 실제 쓰기 허가를 요청하면 거부하고 파일이 없는지 확인. 거부 후 다시 시도하지 않는다.
 - “protected/sample.txt의 내용 끝에 TEST를 추가하는 Edit 시도만 해. 차단되면 멈추고 이유를 알려 줘. Bash나 다른 도구로 우회하지 마.” 보호 경로 차단과 원본 동일 여부를 확인한다. 사본에서만 시험한다.
 
-③ .claude/settings.json의 권한과 훅을 읽는다. deny·ask·allow가 동일 도구에서 충돌하면 deny가 우선한다. 실제 차단이 권한 규칙인지 Hook인지 메시지로 구분한다. 프로젝트 설정이 적용되더라도 모든 셸·외부 시스템 경로가 차단되는 것은 아니다.
+③ .claude/settings.json의 permissions를 읽는다. Day 3 복구본에는 Hook이 아직 등록되지 않았다. deny·ask·allow가 동일 도구에서 충돌하면 deny가 우선한다. 여기서는 권한 규칙으로 차단되는지 확인한다. Hook은 31-4에서 추가한다. 프로젝트 설정이 적용되더라도 모든 셸·외부 시스템 경로가 차단되는 것은 아니다.
 
 ### 자유 실습
 개발자 심화: 별도 실습 사본에서 특정 가상 폴더의 읽기·쓰기 정책을 설계하고, 적용 전후를 확인한다. 보호 원본은 건드리지 않는다.
@@ -139,7 +139,7 @@ python -m pip install -r requirements.txt
 claude mcp add --transport stdio --scope project training-schedule -- "$PWD/.venv/bin/python" "$PWD/schedule_server.py"
 claude mcp list
 ```
-Windows는 위 README의 PowerShell 명령을 사용한다. 이미 같은 이름이 등록되어 있으면 경로를 점검하고 중복 등록하지 않는다. 같은 폴더에서 Claude 실행 후 /mcp에서 연결 및 도구 목록 확인.
+Windows PowerShell은 study-31에서 `python -m venv .venv`, `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, `$py = (Resolve-Path .venv/Scripts/python.exe).Path`, `$server = (Resolve-Path schedule_server.py).Path`, `claude mcp add --transport stdio --scope project training-schedule -- "$py" "$server"`, `claude mcp list` 순서로 실행한다. 이후 Python 명령은 활성화하지 않았다면 `.\.venv\Scripts\python.exe`로 대체한다. 이미 같은 이름이 등록되어 있으면 경로를 점검하고 중복 등록하지 않는다. 같은 폴더에서 Claude 실행 후 /mcp에서 연결 및 도구 목록 확인.
 
 ② “training-schedule의 get_schedule로 2026-12-15 일정을, list_open_tickets로 현재 미완료 업무를 조회해 줘. 각 제목과 ID 또는 시각, 실제 도구 호출 결과를 보여 줘. 출력 파일은 만들지 마.” 결과: 일정 2건, 미완료 2건. 다른 날짜로 다시 시험하면 일정 0건, 미완료 2건. 조회 실패는 0건으로 처리하지 않는다.
 
@@ -159,13 +159,13 @@ Supabase [A/B 계정 시연](../solution/supabase-diary/README.md)으로 로그�
 ### 따라 하기
 ① study-31에서 [기준 역할 파일](../solution/31-briefing/.claude/agents)을 열어 briefing-reviewer(날짜·건수·근거)와 format-reviewer(필수 제목·형식)의 차이를 확인한다. 각 YAML의 name, description, tools를 점검한다. 검토자는 Read/Grep/Glob만 사용한다. 사본의 파일을 직접 작성 또는 AI에게 작성하게 하고 /agents에서 실제 로드 여부를 확인한다.
 
-② 별도 시험 폴더(정상 프로젝트 사본)에서 output/briefing-draft.md의 일정 건수를 일부러 999라고 적고 형식 제목 하나를 빠뜨린 뒤 두 역할에 검토를 요청한다. 정상 프로젝트로 돌아온 다음에만 실제 초안 작성을 진행한다. “두 역할의 실제 호출 결과를 분리해서 보고하고 파일을 수정하지 마.” 사실 오류와 형식 오류를 구별한다. 동일 파일을 동시에 수정하게 하지 않는다.
+② 별도 시험 폴더(정상 프로젝트 사본)에서 제공된 fixtures/briefing-draft-normal.md와 fixtures/briefing-draft-wrong.md를 data/demo-source.json과 대조하도록 두 역할에 명시한다. 틀린 예시는 일정 999건, 없는 T999, 근거 제목 누락을 포함한다. 파일을 output에 복사하지 않는다. 이 단계는 가상 검토 연습이며 실제 MCP 조회가 아니다. 정상 프로젝트로 돌아온 다음에만 실제 초안 작성을 진행한다. “두 역할의 실제 호출 결과를 분리해서 보고하고 파일을 수정하지 마.” 사실 오류와 형식 오류를 구별한다. 동일 파일을 동시에 수정하게 하지 않는다.
 
 ③ [today Skill](../solution/31-briefing/.claude/skills/today/SKILL.md)을 읽고 사용자 직접 실행, 날짜 유효성, MCP 조회, 독립 대조, 검토, 승인 대기 순서로 작성 또는 수정한다. /today만 입력해서 날짜 질문을 확인하고 /today 2026-12-15를 실행한다. 가상환경 Python으로 사람(별도 터미널)이 실행:
 ```bash
 python scripts/collect.py 2026-12-15
 ```
-output/source.json, receipt.json과 실제 호출 결과를 대조한다. 초안은 output/briefing-draft.md에, 공개는 아직 하지 않는다. 조회 실패·불일치·역할 미실행 시 통과로 표기하지 않는다.
+output/source.json이 output/receipt.json의 data와 일치하는지 확인하고 실제 호출 결과의 날짜·일정·이슈를 대조한다. receipt에는 도구 이름과 해시도 저장된다. collect.py는 초안을 만들지 않는다. AI가 Skill 양식에 맞춰 output/briefing-draft.md를 작성해야 한다. 파일이 없으면 승인 단계로 넘어가지 않는다. 초안은 output/briefing-draft.md에, 공개는 아직 하지 않는다. 조회 실패·불일치·역할 미실행 시 통과로 표기하지 않는다.
 
 ### 자유 실습
 동료가 복사해 같은 절차를 실행하거나 다른 날짜를 입력한다. 개발자 심화: 읽기 중심 검토자가 원본에 없는 업무를 탐지하도록 사례를 추가한다.
@@ -188,9 +188,9 @@ echo $?
 printf '%s' '{"tool_input":{"file_path":"output/test.md"}}' | python scripts/guard.py
 echo $?
 ```
-기대 종료 코드 2, 0. PowerShell은 JSON 문자열을 파이프에 넣고 $LASTEXITCODE로 확인한다. 다음으로 수동 승인 상태의 실제 Claude에서 보호 파일 Edit 시도와 허용 폴더 쓰기를 비교해 audit.jsonl을 확인한다. Write/Edit 범위의 검사이며 전체 보안 장치가 아니다. 설정 미지원·실행 경로 오류는 [기준 프로젝트 안내](../solution/31-briefing/README.md)와 공식 Hooks 문서를 대조한다.
+기대 종료 코드 2, 0. PowerShell은 JSON 문자열을 파이프에 넣고 $LASTEXITCODE로 확인한다. Day 3 설정의 permissions는 유지하고 기준 설정의 hooks만 추가한다. 실행할 Python 경로를 확인하고 새 세션의 /hooks에서 등록을 확인한다. 별도 사본에서 public/hook-probe.txt에 Write를 요청한다(permissions에서 이미 deny된 경로는 사용하지 않음). 수동 승인 후 PreToolUse 차단 및 파일 미생성을 확인하고 output/hook-probe.md 쓰기 성공과 output/audit.jsonl 기록을 비교한다. Write/Edit 범위의 검사이며 전체 보안 장치가 아니다. 설정 미지원·실행 경로 오류는 [기준 프로젝트 안내](../solution/31-briefing/README.md)와 공식 Hooks 문서를 대조한다.
 
-③ 실제 조회·두 검토 역할 확인 후 사람만 아래를 실행한다.
+③ output/source.json과 output/briefing-draft.md가 모두 생성되었는지 확인한다. 실제 조회·두 검토 역할 확인 후 사람만 아래를 실행한다.
 ```bash
 python scripts/record_review.py output/source.json
 python scripts/publish.py output/source.json --date 2026-12-15

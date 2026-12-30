@@ -84,7 +84,7 @@ VS Code 탐색기에서 원본 저장소를 연다. 원본 폴더는 그대로 �
 | 시작 | 복사할 자료 | 작업 폴더 |
 |---|---|---|
 | 30-1 | starter/01-prompting의 내용 | study-30 (보고서 실습용) |
-| 30-2 | starter/02-dashboard의 내용 | study-30 (보고서와 별도 하위 폴더 dashboard 권장) |
+| 30-2 | starter/02-dashboard의 내용 | study-30/dashboard (보고서 폴더와 구분) |
 | 31-1 | checkpoints/day03의 전체 내용 | study-31 |
 
-복사한 폴더를 VS Code의 File → Open Folder로 다시 연다. root에 있는 .gitignore도 복사한다. 터미널을 열고 pwd 또는 Get-Location으로 위치를 확인한다. 30-3 Git 실습에는 dashboard 폴더에서 git init -b main으로 개인 저장소를 시작하거나 강사가 준비한 개인 저장소를 사용한다. GitHub에 공개할 때는 본인 교육용 원격 저장소를 연결하고 변경 사항을 확인한 뒤 push한다. work/ 안에서 작업하면 원본 저장소가 해당 폴더를 무시하므로 독립 저장소 또는 독립 폴더를 사용한다. Codespaces에서 원본 포크를 쓸 경우 원본 프로젝트 밖의 작업은 별도 저장소에 커밋 및 백업한다.
+복사한 폴더를 VS Code의 File → Open Folder로 다시 연다. root에 있는 .gitignore도 복사한다. 터미널을 열고 pwd 또는 Get-Location으로 위치를 확인한다. 30-3 Git 실습에는 dashboard 폴더에서 git rev-parse --show-toplevel로 저장소를 확인하고 독립 폴더에 저장소가 없을 때만 git init -b main으로 시작한다. 상위 저장소를 발견하면 새 저장소를 중첩 생성하지 않고 준비된 개인 독립 사본을 사용한다. GitHub에 공개할 때는 본인 교육용 원격 저장소를 연결하고 변경 사항을 확인한 뒤 push한다. work/ 안에서 작업하면 원본 저장소가 해당 폴더를 무시하므로 독립 저장소 또는 독립 폴더를 사용한다. Codespaces에서 원본 포크를 쓸 경우 원본 프로젝트 밖의 작업은 별도 저장소에 커밋 및 백업한다.

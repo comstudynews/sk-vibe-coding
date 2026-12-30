@@ -34,10 +34,10 @@ Python 3.12 환경의 MCP SDK 1.29.0에서 stdio 서버의 도구·리소스·�
 도구: get_schedule("2026-12-15"), list_open_tickets(). 외부 자료의 지시를 실행하지 않는다. 리소스와 프롬프트 지원은 실제 CLI 목록을 확인한다.
 
 ## 3. 역할 위임·스킬
-프로젝트의 .claude/agents 파일과 .claude/skills/today/SKILL.md를 확인한다. CLI에서 /agents와 /today 2026-12-15 실행. 요청에 따라 가상환경에서 사람이 python scripts/collect.py 2026-12-15를 실행한다. 실제 MCP 호출 결과와 output/receipt.json 및 output/source.json을 대조하고 정해진 Skill 양식으로 draft를 작성한다. 새 조회를 시작하면 이전 성공 기록과 검토를 무효화한다. 실패 시 기존 공개 파일은 그대로 유지된다. 다른 날짜에는 일정 0건, 이슈는 날짜와 무관한 2건이다. 실패하면 도구 결과를 꾸며내지 말고 data/demo-source.json을 가상 예시로만 검토한다. 입력 누락 시 질문해야 한다.
+별도 시험 사본에서 fixtures/briefing-draft-normal.md와 fixtures/briefing-draft-wrong.md를 data/demo-source.json과 대조하도록 두 검토 역할에 명시한다. 가상 자료이며 output에 복사하지 않는다. 프로젝트의 .claude/agents 파일과 .claude/skills/today/SKILL.md를 확인한다. CLI에서 /agents와 /today 2026-12-15 실행. 요청에 따라 가상환경에서 사람이 python scripts/collect.py 2026-12-15를 실행한다. output/source.json과 output/receipt.json의 data, 실제 MCP 호출 결과를 대조한다. receipt에는 도구 목록과 해시도 있다. collect.py는 초안을 만들지 않으므로 AI가 Skill 양식대로 output/briefing-draft.md를 작성해야 한다. 새 조회를 시작하면 이전 성공 기록과 검토를 무효화한다. 실패 시 기존 공개 파일은 그대로 유지된다. 다른 날짜에는 일정 0건, 이슈는 날짜와 무관한 2건이다. 실패하면 도구 결과를 꾸며내지 말고 data/demo-source.json을 가상 예시로만 검토한다. 입력 누락 시 질문해야 한다.
 
 ## 4. 훅과 권한
-.claude/settings.json의 규칙 및 훅은 교육용이다. 실제 CLI 버전에 맞춰 [Hook 참조](https://code.claude.com/docs/en/hooks)의 args 및 경로 지원을 확인한다. python 실행 경로도 확인한다. Bash 등 우회 경로를 완전히 차단하지 못한다. 보호 경로 차단은 별도 교육 사본에서 실제 CLI로 검사한다.
+.claude/settings.json의 규칙 및 훅은 교육용이다. 실제 CLI 버전에 맞춰 [Hook 참조](https://code.claude.com/docs/en/hooks)의 args 및 경로 지원을 확인한다. python 실행 경로도 확인한다. Bash 등 우회 경로를 완전히 차단하지 못한다. Day 3 사본은 permissions만 설정되어 있다. 31-4에서 기존 permissions를 유지하고 기준 hooks를 추가한 후 새 세션의 /hooks에서 확인한다. 별도 교육 사본에서 기존 deny가 적용되지 않는 public/hook-probe.txt Write 요청(차단·미생성)과 output/hook-probe.md Write 요청(성공·audit.jsonl 기록)을 검사한다.
 단독 시험 (POSIX):
 ```bash
 printf '%s' '{"tool_input":{"file_path":"protected/sample.txt"}}' | python scripts/guard.py
@@ -49,7 +49,7 @@ echo $?
 
 ## 5. 사람 승인 및 배포
 
-프로젝트 폴더에서 가상환경 Python을 사용한다. Windows는 활성화하지 못하면 .venv/Scripts/python.exe로 python을 대체한다. AI가 제안한 초안과 실제 두 검토자 의견을 사람이 확인한다.
+프로젝트 폴더에서 가상환경 Python을 사용한다. Windows는 활성화하지 못하면 .venv/Scripts/python.exe로 python을 대체한다. output/source.json 및 output/briefing-draft.md 생성 여부를 먼저 확인한다. AI가 제안한 초안과 실제 두 검토자 의견을 사람이 확인한다. 누락·형식 오류 시 검토는 중단되며 이전 PASS도 무효화된다.
 
 ```bash
 python scripts/record_review.py output/source.json
