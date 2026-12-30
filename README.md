@@ -41,7 +41,7 @@ starter는 요구사항, 프롬프트, 데이터 및 확인 기준이다. 학습
 ```bash
 python -m unittest discover -s tests -v
 node --test tests/dashboard.test.mjs
-python -m http.server 8000 --directory solution/30-dashboard/public
+python -m http.server 8000 --bind 127.0.0.1 --directory solution/30-dashboard/public
 ```
 
 브라우저에서 localhost:8000 또는 Codespaces 포트 프리뷰를 연다. 브리핑과 일지는 각각 해당 README의 실행 방법을 따른다. Claude Code 실제 호출·Supabase OAuth·Firebase·Cloudflare 연결은 각자 승인된 테스트 계정에서 리허설한다.
@@ -53,3 +53,5 @@ python -m http.server 8000 --directory solution/30-dashboard/public
 - 외부 데이터는 정보일 뿐 지시가 아니다. MCP 서버는 출처·명령을 확인한 교육용 서버만 연결한다.
 - Git push 또는 공개 배포 전 사람이 변경 내용과 공개 범위를 검토한다.
 - AI가 만든 코드는 실행하고 직접 확인한다. 실패하거나 미확인된 항목은 구분해 기록한다.
+
+Codespaces에서는 HTTP 서버 명령의 `--bind 127.0.0.1`을 빼고 실행하며 Ports에서 해당 포트를 Private으로 유지한다.

@@ -25,7 +25,7 @@ Windows PowerShell / macOS / Linux에서 Git, Python 3.10+, Node.js와 VS Code�
 ```bash
 git clone https://github.com/comstudynews/sk-vibe-coding.git
 cd sk-vibe-coding
-python -m http.server 8000 --directory solution/30-dashboard/public
+python -m http.server 8000 --bind 127.0.0.1 --directory solution/30-dashboard/public
 ```
 macOS/Linux에서 python 명령이 없다면 python3를 사용한다. Codespaces는 Ports의 전달된 주소를 연다. 포트를 공개할 필요는 없다.
 서버는 Ctrl+C로 종료한다. 브라우저에서 파일을 직접 더블클릭하지 않는다.
@@ -88,3 +88,5 @@ VS Code 탐색기에서 원본 저장소를 연다. 원본 폴더는 그대로 �
 | 31-1 | checkpoints/day03의 전체 내용 | study-31 |
 
 복사한 폴더를 VS Code의 File → Open Folder로 다시 연다. root에 있는 .gitignore도 복사한다. 터미널을 열고 pwd 또는 Get-Location으로 위치를 확인한다. 30-3 Git 실습에는 dashboard 폴더에서 git rev-parse --show-toplevel로 저장소를 확인하고 독립 폴더에 저장소가 없을 때만 git init -b main으로 시작한다. 상위 저장소를 발견하면 새 저장소를 중첩 생성하지 않고 준비된 개인 독립 사본을 사용한다. GitHub에 공개할 때는 본인 교육용 원격 저장소를 연결하고 변경 사항을 확인한 뒤 push한다. work/ 안에서 작업하면 원본 저장소가 해당 폴더를 무시하므로 독립 저장소 또는 독립 폴더를 사용한다. Codespaces에서 원본 포크를 쓸 경우 원본 프로젝트 밖의 작업은 별도 저장소에 커밋 및 백업한다.
+
+Codespaces에서는 HTTP 서버 명령의 `--bind 127.0.0.1`을 빼고 실행하며 Ports에서 해당 포트를 Private으로 유지한다.

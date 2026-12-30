@@ -1,5 +1,5 @@
 """가상 자료 전용 로컬 승인 게이트. 악의적 파일/프로세스 조작을 막는 보안 경계는 아니다."""
-import argparse, hashlib, json, os, tempfile
+import argparse, hashlib, json, os, re, tempfile
 from datetime import date, time, datetime, timezone
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -45,9 +45,32 @@ def expected_draft(source):
     rows += ["## 근거", "독립 MCP 조회 기록" if source["source"]=="mcp" else "가상 예시 · 실제 MCP 조회 아님","## 검토","사람 검토 대기"]
     return "\n".join(rows)+"\n"
 
+def draft_lines(text):
+    """빈 줄, 줄 끝 공백, 일반 Markdown 목록 기호만 통일한다."""
+    lines=[]
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        line=line.rstrip(" \t")
+        line=re.sub(r"^[-+*][ \t]+", "- ", line)
+        lines.append(line)
+    return lines
+
 def check_draft(source,draft):
-    if draft.strip()!=expected_draft(source).strip():
-        raise ValueError("초안의 날짜·건수·목록·출처·형식이 원본과 다릅니다. 정해진 양식으로 수정하세요.")
+    expected=draft_lines(expected_draft(source))
+    actual=draft_lines(draft)
+    section="제목·날짜"
+    for index,wanted in enumerate(expected):
+        if wanted.startswith("## "):
+            section=wanted[3:].split(" (")[0]+" 제목·건수"
+        elif section.endswith(" 제목·건수"):
+            section=section.removesuffix(" 제목·건수")+" 내용"
+        if index>=len(actual):
+            raise ValueError(f"초안 {section} 누락 (항목 {index+1})")
+        if actual[index]!=wanted:
+            raise ValueError(f"초안 {section} 불일치 (항목 {index+1}): 기대값 {wanted!r}, 실제값 {actual[index]!r}")
+    if len(actual)>len(expected):
+        raise ValueError(f"초안에 불필요한 추가 항목이 있습니다 (항목 {len(expected)+1})")
 
 def verify_review(source,draft,review):
     check_draft(source,draft)

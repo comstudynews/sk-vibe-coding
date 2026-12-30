@@ -45,6 +45,35 @@ class CourseTests(unittest.TestCase):
         with self.assertRaises(ValueError):pub.verify_review(x,wrong,review)
         review["facts"]="fail"
         with self.assertRaises(ValueError):pub.verify_review(x,draft,review)
+    def test_draft_layout_and_strict_content(self):
+        for folder in ("checkpoints/day03","solution/31-briefing"):
+            root=ROOT/folder
+            m=module("publisher_layout",root/"scripts/publish.py")
+            x=m.read(root/"data/demo-source.json")
+            draft=m.expected_draft(x)
+            variant="\r\n".join(("+"+line[1:] if line.startswith("- ") else line)+"  " for line in draft.splitlines())
+            variant=variant.replace("  \r\n","  \r\n\r\n")
+            m.check_draft(x,variant)
+            for before,after,section in [
+                ("2026-12-15","2026-12-16","제목·날짜"),
+                ("일정 (2건)","일정 (99건)","일정"),
+                ("09:00","09:01","일정"),
+                ("T01","T999","미완료"),
+                ("장비교육","다른 제목","미완료"),
+                ("가상 예시 · 실제 MCP 조회 아님","독립 MCP 조회 기록","근거"),
+                ("사람 검토 대기","APPROVE","검토"),
+            ]:
+                with self.subTest(folder=folder,before=before):
+                    with self.assertRaisesRegex(ValueError,section):
+                        m.check_draft(x,draft.replace(before,after,1))
+            for bad in (draft+"추가 문장", "    "+draft, draft.replace("## 근거\n",""), draft.replace("- T01 장비교육\n","")):
+                with self.assertRaises(ValueError):
+                    m.check_draft(x,bad)
+            import hashlib
+            review={"source_sha256":m.digest(x),"draft_sha256":hashlib.sha256(variant.encode()).hexdigest(),"facts":"pass","format":"pass"}
+            m.verify_review(x,variant,review)
+            with self.assertRaises(ValueError):
+                m.verify_review(x,draft,review)
     def test_demo_approval(self):
         import tempfile,shutil
         with tempfile.TemporaryDirectory() as d:
@@ -125,8 +154,15 @@ class CourseTests(unittest.TestCase):
                     self.assertEqual(public.read_bytes(),original)
                 self.assertEqual(run("make_demo_draft.py").returncode,0)
                 self.assertEqual(draft.read_text(encoding="utf-8"),normal)
+                variant=normal.replace("\n## 일정","\n\n## 일정").replace("\n- ","\n* ")
+                draft.write_text(variant,encoding="utf-8")
                 self.assertEqual(run("record_review.py","data/demo-source.json",stdin="PASS\nPASS\n").returncode,0)
                 args=("data/demo-source.json","--date","2026-12-15","--demo")
+                draft.write_text(normal,encoding="utf-8")
+                self.assertEqual(run("publish.py",*args,stdin="APPROVE\n").returncode,2)
+                self.assertEqual(public.read_bytes(),original)
+                draft.write_text(variant,encoding="utf-8")
+                self.assertEqual(run("record_review.py","data/demo-source.json",stdin="PASS\nPASS\n").returncode,0)
                 self.assertEqual(run("publish.py",*args,stdin="NO\n").returncode,1)
                 self.assertEqual(public.read_bytes(),original)
                 self.assertEqual(run("publish.py",*args,stdin="APPROVE\n").returncode,0)
