@@ -15,15 +15,17 @@
 | 단원 | 직접 확인할 결과 | 막히면 |
 |---|---|---|
 | [30-1](lessons/30-1.md) | A0/A2+B 답변 분리 보존, 전체 5/3/60%, 운영 100%, 기획 0%, 품질 50% | [CSV 자료](../starter/01-prompting)로 새 세션 |
-| [30-2](lessons/30-2.md) | 계획→수동 승인, 실제 HTTP 화면, 품질 2/1/50%, 완료 필터 목록 1건 | [Day 1](../checkpoints/day01) 사본으로 이어서 구현 |
-| [30-3](lessons/30-3.md) | 예외 입력, HTTP 200/404, Git 기준 커밋·diff·복구, Firebase 시연 | [Day 2](../checkpoints/day02) 및 [배포 안내](deployment.md) |
+| [30-2](lessons/30-2.md) | starter 폴더 전체 복사, 계획→수동 승인, HTTP 서버 유지·재실행과 실제 화면, 품질 2/1/50%, 완료 필터 목록 1건 | [Day 1](../checkpoints/day01) 사본으로 이어서 구현 |
+| [30-3](lessons/30-3.md) | 예외 입력, HTTP 200/404, Git 기준 커밋·diff·복구 후 상태, revert일 때만 새 복구 커밋, Firebase 시연 | [Day 2](../checkpoints/day02) 및 [배포 안내](deployment.md) |
 | [30-4](lessons/30-4.md) | 규칙 로드 확인, 전후 보고서 비교·보존, 품질 50%/운영 100% | [규칙 템플릿](../starter/04-rules), 정확한 프로젝트 폴더·CLI 지원 확인 |
 | [31-1](lessons/31-1.md) | 읽기·승인·거부·보호 경로 시험, 보호 파일 유지 | [Day 3](../checkpoints/day03) 사본, 권한만 먼저 확인 |
 | [31-2](lessons/31-2.md) | /mcp, 실제 정상 2/2·다른 날짜 0/2·잘못된 날짜 오류, RLS 두 계정 | [브리핑 안내](../solution/31-briefing/README.md), [RLS 시연](../solution/supabase-diary/README.md) |
 | [31-3](lessons/31-3.md) | /agents, 두 역할의 정상·오류 초안 검토, /today 날짜 누락·정상 호출, 독립 조회·초안 일치 | [Day 3](../checkpoints/day03) 및 [Day 4](../checkpoints/day04), 명시적 데모 |
-| [31-4](lessons/31-4.md) | Hook 단독·실제 차단 및 기록, 반려/승인, 실패 후 기존 승인 차단, 로컬 화면 및 Cloudflare 시연 | [Day 4](../checkpoints/day04), [브리핑 안내](../solution/31-briefing/README.md), [배포 안내](deployment.md) |
+| [31-4](lessons/31-4.md) | Hook 단독·실제 차단 및 기록, PASS 두 번, NO 반려·APPROVE 승인, 실패 후 기존 승인 차단, 로컬 화면 및 Cloudflare 시연 | [Day 4](../checkpoints/day04), [브리핑 안내](../solution/31-briefing/README.md), [배포 안내](deployment.md) |
 
 자동화 시험이나 Python MCP SDK의 실행 성공은 실제 Claude Code·브라우저·외부 계정 연동 결과를 대신하지 않는다. 실습 환경과 동일한 조건에서 확인한다. 기능이 미지원이면 오류와 실제 대체 경로를 기록한다.
+
+수강 모듈에 맞는 [모듈 30 제출 양식](submission-module30.md) 또는 [모듈 31 제출 양식](submission-module31.md)을 열어 제출 항목의 실행 증거를 점검한다. 모듈 31의 네 단원은 같은 작업 폴더에서 이어진다. 별도 시험 사본 사용 후 원래 작업 폴더로 돌아왔는지 확인한다.
 
 ## 리허설 기록표
 

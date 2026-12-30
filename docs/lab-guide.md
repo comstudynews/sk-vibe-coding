@@ -15,6 +15,6 @@
 
 각 단원 링크의 본문에 모든 실행 요청·명령과 확인 기준을 모았다. starter는 실습 자료, solution은 비교용 예제다. 막히면 체크포인트를 새 폴더에 복사하고 직접 수정 결과를 남긴다.
 
-[핵심 개념 정리](concept-review.md) · [장애 복구](troubleshooting.md) · [체크포인트](../checkpoints/README.md) · [제출 양식](submission-template.md)
+[핵심 개념 정리](concept-review.md) · [장애 복구](troubleshooting.md) · [체크포인트](../checkpoints/README.md) · [모듈 30 제출 양식](submission-module30.md) · [모듈 31 제출 양식](submission-module31.md)
 
 강사 사전 확인용 [4일 실습 리허설 체크리스트](hands-on-rehearsal.md)는 단원별 실행 증거 기록에 사용한다.
