@@ -93,7 +93,7 @@ CLAUDE.md는 프로젝트 작업 약속, 권한 설정은 도구 실행 통제, 
 ### 따라 하기
 ① 대시보드 폴더에서 규칙을 추가하기 전 “품질팀 업무 보고서를 작성해 줘”를 실행한다. 원본을 변경하지 않는다. [규칙 템플릿](../starter/04-rules/CLAUDE.template.md)을 프로젝트 루트 CLAUDE.md로 저장하고 원본 보존·계산·근거·승인 기준을 검토한다. 새 세션에서 /memory(지원 여부는 /help 확인)를 열고 프로젝트 지침을 확인한다. 같은 요청을 비교한다.
 
-② [커맨드 예시](../starter/04-rules/daily-report.md)를 .claude/commands/daily-report.md로 저장한다. 사용자 직접 호출만 허용할 경우 YAML 헤더에 `disable-model-invocation: true`를 추가한다. 새 Claude 세션에서 /daily-report 품질, /daily-report 운영을 입력하고 보고서 파일을 각각 복사해 두 팀 결과를 비교한다. 구버전 또는 정책상 미지원이면 명령 목록과 경로를 확인한다. 기존 커맨드 형식도 지원되지만 새 재사용 절차는 Skill 형태가 권장된다.
+② [커맨드 예시](../starter/04-rules/daily-report.md)를 .claude/commands/daily-report.md로 저장한다. 사용자 직접 호출만 허용할 경우 YAML 헤더에 `disable-model-invocation: true`를 추가한다. 새 Claude 세션에서 /daily-report 품질을 실행한 뒤 output/daily-report.md를 다른 이름으로 복사한다. 이어 /daily-report 운영을 실행하고 두 결과를 비교한다. 같은 출력 파일이 덮어써지므로 반드시 첫 결과를 먼저 보존한다. 구버전 또는 정책상 미지원이면 명령 목록과 경로를 확인한다. 기존 커맨드 형식도 지원되지만 새 재사용 절차는 Skill 형태가 권장된다.
 
 ③ `git status`, `git diff`로 변경을 확인하고 가상 데이터와 필요한 규칙만 커밋한다. [배포 안내](deployment.md)의 Firebase Preview–PR–운영 반영–릴리스 복구는 사전 승인된 교육용 계정에서 시연한다. 실제 공개 주소에서 60%와 필터를 확인한다. 외부 연결이 없다면 미검증으로 기록한다.
 
@@ -159,7 +159,7 @@ Supabase [A/B 계정 시연](../solution/supabase-diary/README.md)으로 로그�
 ### 따라 하기
 ① study-31에서 [기준 역할 파일](../solution/31-briefing/.claude/agents)을 열어 briefing-reviewer(날짜·건수·근거)와 format-reviewer(필수 제목·형식)의 차이를 확인한다. 각 YAML의 name, description, tools를 점검한다. 검토자는 Read/Grep/Glob만 사용한다. 사본의 파일을 직접 작성 또는 AI에게 작성하게 하고 /agents에서 실제 로드 여부를 확인한다.
 
-② 가상 초안의 일정 건수를 일부러 999라고 적고, 형식 제목 하나를 빠뜨린 별도 실습 초안을 읽도록 두 역할에 요청한다. “두 역할의 실제 호출 결과를 분리해서 보고하고 파일을 수정하지 마.” 사실 오류와 형식 오류를 구별한다. 동일 파일을 동시에 수정하게 하지 않는다.
+② 별도 시험 폴더(정상 프로젝트 사본)에서 output/briefing-draft.md의 일정 건수를 일부러 999라고 적고 형식 제목 하나를 빠뜨린 뒤 두 역할에 검토를 요청한다. 정상 프로젝트로 돌아온 다음에만 실제 초안 작성을 진행한다. “두 역할의 실제 호출 결과를 분리해서 보고하고 파일을 수정하지 마.” 사실 오류와 형식 오류를 구별한다. 동일 파일을 동시에 수정하게 하지 않는다.
 
 ③ [today Skill](../solution/31-briefing/.claude/skills/today/SKILL.md)을 읽고 사용자 직접 실행, 날짜 유효성, MCP 조회, 독립 대조, 검토, 승인 대기 순서로 작성 또는 수정한다. /today만 입력해서 날짜 질문을 확인하고 /today 2026-12-15를 실행한다. 가상환경 Python으로 사람(별도 터미널)이 실행:
 ```bash
