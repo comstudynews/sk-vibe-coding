@@ -55,3 +55,5 @@ python -m http.server 8000 --bind 127.0.0.1 --directory solution/30-dashboard/pu
 - AI가 만든 코드는 실행하고 직접 확인한다. 실패하거나 미확인된 항목은 구분해 기록한다.
 
 Codespaces에서는 HTTP 서버 명령의 `--bind 127.0.0.1`을 빼고 실행하며 Ports에서 해당 포트를 Private으로 유지한다.
+
+- [수업 시각 자료와 검증 상태](docs/visual-guide.md)
