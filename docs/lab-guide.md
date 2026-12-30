@@ -7,3 +7,7 @@
 | 3 | [31-1 도구·권한](lessons/31-1.md) · [31-2 MCP](lessons/31-2.md) |
 | 4 | [31-3 역할·Skill](lessons/31-3.md) · [31-4 Hook·승인](lessons/31-4.md) |
 [핵심 개념 정리](concept-review.md) · [장애 복구](troubleshooting.md) · [체크포인트](../checkpoints/README.md)
+
+## 직접 실행하며 검증하기
+
+[4일 실습 재현 가이드](hands-on-rehearsal.md): 각 단원별 핵심 시연, 작업 요청문, 터미널 명령, 기대 결과, 자유 실습, 리허설 기록표. 기존 차시의 상세 안내이며 별도 수업 시간을 추가하지 않는다.
