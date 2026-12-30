@@ -11,7 +11,8 @@ def load(name): return json.loads((ROOT/"data"/name).read_text(encoding="utf-8")
 @mcp.tool()
 def get_schedule(day: str) -> list[dict]:
     '''지정한 날짜의 가상 일정을 조회한다.'''
-    date.fromisoformat(day)
+    if date.fromisoformat(day).isoformat()!=day:
+        raise ValueError("YYYY-MM-DD 필요")
     return load("schedule.json").get(day,[])
 
 @mcp.tool()

@@ -3,11 +3,14 @@ import argparse, hashlib, sys
 from pathlib import Path
 from publish import ROOT,read,digest,atomic_write,check_draft,validate
 def main():
-    p=argparse.ArgumentParser();p.add_argument("source",type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("source",type=Path)
+    if sys.argv[1:] in (["-h"],["--help"]):
+        p.parse_args()
     out=ROOT/"output"
     try:
-        # 새 검토 시도가 실패해도 이전 PASS를 재사용하지 않는다.
+        # 인수 검사 전부터 이전 PASS를 무효화한다.
         (out/"review.json").unlink(missing_ok=True)
+        a=p.parse_args()
         source=read(a.source)
         if not isinstance(source,dict): raise ValueError("자료 객체 필요")
         receipt=None

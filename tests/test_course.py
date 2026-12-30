@@ -107,7 +107,7 @@ class CourseTests(unittest.TestCase):
                 normal=(root/"fixtures/briefing-draft-normal.md").read_text(encoding="utf-8")
                 wrong=(root/"fixtures/briefing-draft-wrong.md").read_text(encoding="utf-8")
                 self.assertEqual(normal,pub.expected_draft(pub.read(source)))
-                self.assertIn("999건",wrong); self.assertIn("T999",wrong); self.assertNotIn("## 근거",wrong)
+                self.assertIn("999건",wrong); self.assertIn("## 미완료 이슈 (3건)\n- T01 장비교육\n- T03 검토요청\n- T999 등록되지 않은 업무\n",wrong); self.assertNotIn("## 근거",wrong)
                 for failure in ("missing_draft","wrong","missing_source","bad_json","wrong_type","eof"):
                     draft.write_text(normal,encoding="utf-8")
                     self.assertEqual(run("record_review.py","data/demo-source.json",stdin="PASS\nPASS\n").returncode,0)
@@ -130,6 +130,94 @@ class CourseTests(unittest.TestCase):
                 self.assertEqual(run("publish.py",*args,stdin="NO\n").returncode,1)
                 self.assertEqual(public.read_bytes(),original)
                 self.assertEqual(run("publish.py",*args,stdin="APPROVE\n").returncode,0)
+    def test_mcp_date_tool_strict(self):
+        import asyncio,importlib.util
+        if importlib.util.find_spec("mcp") is None:self.skipTest("MCP SDK 미설치")
+        from mcp import ClientSession,StdioServerParameters
+        from mcp.client.stdio import stdio_client
+        async def check(folder):
+            root=ROOT/folder
+            params=StdioServerParameters(command=sys.executable,args=[str(root/"schedule_server.py")])
+            async with stdio_client(params) as (read,write):
+                async with ClientSession(read,write) as session:
+                    await session.initialize()
+                    for day in ("20261215","2026-W51-2","2026-12-32","2026-2-01",""):
+                        with self.subTest(folder=folder,day=day):
+                            result=await session.call_tool("get_schedule",{"day":day})
+                            self.assertTrue(result.isError)
+                    for day in ("2026-12-15","2026-12-16"):
+                        result=await session.call_tool("get_schedule",{"day":day})
+                        self.assertFalse(result.isError)
+        for folder in ("checkpoints/day03","solution/31-briefing"):
+            asyncio.run(check(folder))
+    def test_collect_argument_failure_invalidates_approval(self):
+        import tempfile,shutil,importlib.util
+        if importlib.util.find_spec("mcp") is None:self.skipTest("MCP SDK 미설치")
+        for folder in ("checkpoints/day03","solution/31-briefing"):
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d)/"brief";shutil.copytree(ROOT/folder,root,ignore=shutil.ignore_patterns("output","__pycache__",".venv"))
+                def run(script,*args,stdin=""):
+                    return subprocess.run([sys.executable,"scripts/"+script,*args],cwd=root,input=stdin,text=True,capture_output=True,timeout=25)
+                out=root/"output";public=root/"public/briefing.json";before=public.read_bytes()
+                for bad in ((),("20261215",),("2026-W51-2",),("2026-12-32",),("2026-12-15","extra"),("--unknown",)):
+                    with self.subTest(folder=folder,args=bad):
+                        self.assertEqual(run("collect.py","2026-12-15").returncode,0)
+                        src=pub.read(out/"source.json")
+                        (out/"briefing-draft.md").write_text(pub.expected_draft(src),encoding="utf-8")
+                        self.assertEqual(run("record_review.py","output/source.json",stdin="PASS\nPASS\n").returncode,0)
+                        for script in ("collect.py","record_review.py"):
+                            self.assertEqual(run(script,"--help").returncode,0)
+                            self.assertTrue((out/"review.json").exists())
+                        failed=run("collect.py",*bad)
+                        self.assertEqual(failed.returncode,2,failed.stderr)
+                        self.assertEqual(pub.read(out/"lookup-status.json")["status"],"failed")
+                        for name in ("source.json","receipt.json","review.json"):
+                            self.assertFalse((out/name).exists())
+                        # 기존 조회 자료를 다시 넣어도 마지막 조회 실패로 공개할 수 없다.
+                        pub.atomic_write(out/"source.json",src)
+                        self.assertEqual(run("publish.py","output/source.json","--date","2026-12-15",stdin="APPROVE\n").returncode,2)
+                        self.assertEqual(public.read_bytes(),before)
+                self.assertEqual(run("collect.py","2026-12-16").returncode,0)
+                src=pub.read(out/"source.json")
+                self.assertEqual((len(src["schedule"]),len(src["issues"])),(0,2))
+                (out/"briefing-draft.md").write_text(pub.expected_draft(src),encoding="utf-8")
+                self.assertEqual(run("record_review.py","output/source.json",stdin="PASS\nPASS\n").returncode,0)
+                self.assertEqual(run("record_review.py").returncode,2)
+                self.assertFalse((out/"review.json").exists())
+                self.assertEqual(run("publish.py","output/source.json","--date","2026-12-16",stdin="APPROVE\n").returncode,2)
+                self.assertEqual(public.read_bytes(),before)
+                self.assertEqual(run("record_review.py","output/source.json",stdin="PASS\nPASS\n").returncode,0)
+                self.assertEqual(run("publish.py","output/source.json","--date","2026-12-16",stdin="APPROVE\n").returncode,0)
+    def test_review_argument_failure_invalidates_approval(self):
+        import tempfile,shutil
+        for folder in ("checkpoints/day03","solution/31-briefing"):
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d)/"brief";shutil.copytree(ROOT/folder,root,ignore=shutil.ignore_patterns("output","__pycache__",".venv"))
+                def run(script,*args,stdin=""):
+                    return subprocess.run([sys.executable,"scripts/"+script,*args],cwd=root,input=stdin,text=True,capture_output=True,timeout=25)
+                out=root/"output";public=root/"public/briefing.json";before=public.read_bytes()
+                self.assertEqual(run("make_demo_draft.py").returncode,0)
+                for bad in ((),("--unknown",),("data/demo-source.json","extra")):
+                    with self.subTest(folder=folder,args=bad):
+                        self.assertEqual(run("record_review.py","data/demo-source.json",stdin="PASS\nPASS\n").returncode,0)
+                        self.assertEqual(run("record_review.py",*bad).returncode,2)
+                        self.assertFalse((out/"review.json").exists())
+                        self.assertEqual(run("publish.py","data/demo-source.json","--date","2026-12-15","--demo",stdin="APPROVE\n").returncode,2)
+                        self.assertEqual(public.read_bytes(),before)
+    def test_dashboard_branch_first_and_repeat(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            def git(*args):
+                return subprocess.run(["git","-c","user.name=QA","-c","user.email=qa@example.invalid",*args],cwd=d,check=True,text=True,capture_output=True).stdout.strip()
+            git("init","-b","main")
+            git("commit","--allow-empty","-m","Baseline dashboard")
+            self.assertEqual(git("branch","--list","verify-dashboard"),"")
+            git("switch","-c","verify-dashboard")
+            git("switch","main")
+            self.assertTrue(git("branch","--list","verify-dashboard"))
+            git("switch","verify-dashboard")
+            git("switch","verify-dashboard")
+            self.assertEqual(git("branch","--show-current"),"verify-dashboard")
     def test_guard(self):
         env={**os.environ,"CLAUDE_PROJECT_DIR":str(brief)}
         for path,expected in [("protected/sample.txt",2),("data/tickets.json",2),("public/briefing.json",2),("output/receipt.json",2),("output/review.json",2),("scripts/publish.py",2),("output/test.md",0),("../outside.txt",2)]:

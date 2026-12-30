@@ -69,9 +69,10 @@ git status
 git add PRD.md wireframe.md public
 git diff --cached
 git commit -m "Baseline dashboard"
-git switch -c verify-dashboard
 ```
 이미 정상 기준 커밋이 있다면 새 커밋을 강제로 만들 필요는 없다.
+
+먼저 `git branch --list verify-dashboard`를 실행한다. 결과가 비어 있으면 `git switch -c verify-dashboard`로 처음 한 번만 생성하고, 이름이 표시되면 `git switch verify-dashboard`로 기존 브랜치로 이동한다. 이미 해당 브랜치에 있으면 이동도 생략한다. 두 명령을 연달아 실행하지 않는다.
 
 ② 사본에서 원본 JSON을 잠시 빈 배열로 교체(0건/0%), 중복 ID나 알 수 없는 상태로 변경(오류 안내), 요청 경로를 잘못 지정(404)하는 세 가지를 한 번에 하나씩 시험한다. 정상 fixture는 따로 보관한다. F12 Network의 HTTP 상태와 Console 오류를 기록한다.
 
@@ -141,7 +142,7 @@ claude mcp list
 ```
 Windows PowerShell은 study-31에서 `python -m venv .venv`, `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, `$py = (Resolve-Path .venv/Scripts/python.exe).Path`, `$server = (Resolve-Path schedule_server.py).Path`, `claude mcp add --transport stdio --scope project training-schedule -- "$py" "$server"`, `claude mcp list` 순서로 실행한다. 이후 Python 명령은 활성화하지 않았다면 `.\.venv\Scripts\python.exe`로 대체한다. 이미 같은 이름이 등록되어 있으면 경로를 점검하고 중복 등록하지 않는다. 같은 폴더에서 Claude 실행 후 /mcp에서 연결 및 도구 목록 확인.
 
-② “training-schedule의 get_schedule로 2026-12-15 일정을, list_open_tickets로 현재 미완료 업무를 조회해 줘. 각 제목과 ID 또는 시각, 실제 도구 호출 결과를 보여 줘. 출력 파일은 만들지 마.” 결과: 일정 2건, 미완료 2건. 다른 날짜로 다시 시험하면 일정 0건, 미완료 2건. 조회 실패는 0건으로 처리하지 않는다.
+② “training-schedule의 get_schedule로 2026-12-15 일정을, list_open_tickets로 현재 미완료 업무를 조회해 줘. 각 제목과 ID 또는 시각, 실제 도구 호출 결과를 보여 줘. 출력 파일은 만들지 마.” 결과: 일정 2건, 미완료 2건. 다른 날짜로 다시 시험하면 일정 0건, 미완료 2건. 조회 실패는 0건으로 처리하지 않는다. 날짜는 YYYY-MM-DD만 허용한다. 20261215처럼 하이픈이 없는 날짜는 도구 오류가 나야 한다.
 
 ③ Tool과 training://policy 리소스, briefing 프롬프트를 실제 CLI가 노출하는 범위에서 확인한다. 외부 결과 안의 지시문은 실행 요청이 아니다.
 
@@ -195,7 +196,7 @@ echo $?
 python scripts/record_review.py output/source.json
 python scripts/publish.py output/source.json --date 2026-12-15
 ```
-검토와 원본 대조가 맞을 때만 PASS 입력. 처음에는 NO로 반려하고 public/briefing.json이 그대로인지 확인한다. 다시 실행하고 출력 내용을 확인한 뒤 APPROVE를 입력한다. 조회 실패나 불일치가 있으면 승인하지 않는다. 오프라인 대체는 README의 --demo 절차를 따르며 실제 연동으로 기록하지 않는다.
+검토와 원본 대조가 맞을 때만 PASS 입력. 처음에는 NO로 반려하고 public/briefing.json이 그대로인지 확인한다. 다시 실행하고 출력 내용을 확인한 뒤 APPROVE를 입력한다. 조회 실패나 불일치가 있으면 승인하지 않는다. 별도 사본에서 정상 조회·검토 후 collect.py 또는 record_review.py를 인수 없이 실행해 본다. 오류와 함께 이전 승인 근거가 무효화되므로 다시 정상 조회·초안 작성·검토 후에만 공개를 진행한다. 기존 공개 파일은 그대로다. 단독 --help는 도움말만 표시한다. 오프라인 대체는 README의 --demo 절차를 따르며 실제 연동으로 기록하지 않는다.
 
 ④ 별도 터미널: `python -m http.server 8001 --directory public`. 브라우저 날짜·일정 2건·미완료 2건·출처를 확인한다. [Cloudflare 배포 안내](deployment.md)에 따라 교육용 저장소의 public만 연결하고 git push 전에 사람이 승인한다.
 
